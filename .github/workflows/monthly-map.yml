@@ -6,6 +6,13 @@ on:
   schedule:
     - cron: "0 19 2 * *" # the 2nd of each month, 03:00 Malaysia time
   workflow_dispatch: {}  # or run it by hand from the Actions tab
+  push:                  # and whenever the builder itself changes
+    branches: [main]
+    paths: [".github/workflows/**", "*.py", "*.sh", "assets/**"]
+
+concurrency:
+  group: map-build
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -15,10 +22,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
 
       - name: Download OpenStreetMap data (Malaysia, Singapore, Brunei)
-        run: curl -fsSL --retry 5 -o malaysia.osm.pbf https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf
+        run: |
+          get() { curl -4 -fsSL --retry 4 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o malaysia.osm.pbf "$1"; }
+          get https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf \
+            || { echo "::warning::Geofabrik unreachable, using openstreetmap.fr"; get https://download.openstreetmap.fr/extracts/asia/malaysia.osm.pbf; }
+          echo "::notice::OSM data $(stat -c %s malaysia.osm.pbf) bytes"
 
       - name: Map tiles (Protomaps daily build, cut to Malaysia)
         run: |
@@ -31,17 +46,20 @@ jobs:
           test -n "$BUILD"
           ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" out/malaysia.pmtiles --bbox=99.6,0.85,119.3,7.4 --maxzoom=15
           echo "MAP_DATE=$(date -u -d "$BUILD" +%Y-%m-%d)" >> "$GITHUB_ENV"
+          echo "::notice::Map tiles from Protomaps build $BUILD, $(stat -c %s out/malaysia.pmtiles) bytes"
           echo "TAG=map-$BUILD" >> "$GITHUB_ENV"
 
       - name: Routing tiles (Valhalla)
         run: |
           sh build_routing.sh .
           sudo mv valhalla_tiles.tar out/
+          echo "::notice::Routing tiles $(stat -c %s out/valhalla_tiles.tar) bytes"
 
       - name: Search index
         run: |
-          pip install osmium==4.*
-          python build_search.py malaysia.osm.pbf out/search.db
+          pip install "osmium==4.*"
+          python build_search.py malaysia.osm.pbf out/search.db | tee search.log
+          echo "::notice::Search: $(cat search.log)"
 
       - name: Style, fonts and icons
         run: cd assets && zip -qr ../out/assets.zip style.json fonts sprites
