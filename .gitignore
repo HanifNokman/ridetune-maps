@@ -1,0 +1,6 @@
+*.osm.pbf
+out/
+*.pmtiles
+*.tar
+search.db
+__pycache__/

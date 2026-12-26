@@ -1,0 +1,43 @@
+# Ridetune map builder
+
+Builds the offline Malaysia map that Ridetune uses, once a month, and publishes it as this repository's latest
+GitHub release. Ridetune checks `releases/latest/download/manifest.json` once a day on Wi-Fi and downloads only the
+files that changed.
+
+## What it makes
+
+| File | What it is | Size |
+|---|---|---|
+| `malaysia.pmtiles` | The map you see (Protomaps daily build of OpenStreetMap, cut to Malaysia, zoom 0–15) | ≈ 460 MB |
+| `valhalla_tiles.tar` | Roads for route planning (Valhalla 3.9.2, matching the app's routing engine) | ≈ 300 MB |
+| `search.db` | Places, shops, streets and addresses for search (SQLite, FTS4) | ≈ 30 MB |
+| `assets.zip` | Map style, fonts and icons (from `assets/`) | ≈ 3 MB |
+| `manifest.json` | Date, plus size and SHA-256 of each file | tiny |
+
+## Set up (once)
+
+1. On GitHub, create a **public** repository (public repositories get free Actions minutes and public release
+   downloads), for example `ridetune-maps`.
+2. Put the contents of this folder at the root of that repository and push it.
+3. In the repository's **Actions** tab, open **Monthly Malaysia map** and press **Run workflow** for the first map.
+   It takes about an hour. After that it runs by itself on the 2nd of each month.
+4. The app's `MapUpdater.UPDATE_BASE` points at
+   `https://github.com/<your user name>/<repository>/releases/latest/download`.
+
+## Build on a PC instead
+
+Needs Docker, Python with `pip install osmium`, and the `pmtiles` tool.
+
+```sh
+curl -L -o malaysia.osm.pbf https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf
+sh build_routing.sh .                       # valhalla_tiles.tar
+python build_search.py malaysia.osm.pbf search.db
+pmtiles extract https://build.protomaps.com/YYYYMMDD.pmtiles malaysia.pmtiles --bbox=99.6,0.85,119.3,7.4 --maxzoom=15
+```
+
+## Changing the look
+
+`assets/style.json` was generated from `@protomaps/basemaps` (dark flavour) with Ridetune's colours. Keep
+`{MAP_DIR}` in it: the app puts the map folder's path there.
+
+Map data © OpenStreetMap contributors, available under the Open Database License.

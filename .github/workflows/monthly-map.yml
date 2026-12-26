@@ -1,0 +1,59 @@
+# Builds the Malaysia map for Ridetune every month and publishes it as this repository's latest release.
+# The app checks releases/latest/download/manifest.json on Wi-Fi and downloads only files that changed.
+name: Monthly Malaysia map
+
+on:
+  schedule:
+    - cron: "0 19 2 * *" # the 2nd of each month, 03:00 Malaysia time
+  workflow_dispatch: {}  # or run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download OpenStreetMap data (Malaysia, Singapore, Brunei)
+        run: curl -fsSL --retry 5 -o malaysia.osm.pbf https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf
+
+      - name: Map tiles (Protomaps daily build, cut to Malaysia)
+        run: |
+          mkdir -p out
+          curl -fsSL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar xz pmtiles
+          for i in 0 1 2 3 4 5 6 7; do
+            d=$(date -u -d "-$i day" +%Y%m%d)
+            if curl -fsI "https://build.protomaps.com/$d.pmtiles" > /dev/null; then BUILD=$d; break; fi
+          done
+          test -n "$BUILD"
+          ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" out/malaysia.pmtiles --bbox=99.6,0.85,119.3,7.4 --maxzoom=15
+          echo "MAP_DATE=$(date -u -d "$BUILD" +%Y-%m-%d)" >> "$GITHUB_ENV"
+          echo "TAG=map-$BUILD" >> "$GITHUB_ENV"
+
+      - name: Routing tiles (Valhalla)
+        run: |
+          sh build_routing.sh .
+          sudo mv valhalla_tiles.tar out/
+
+      - name: Search index
+        run: |
+          pip install osmium==4.*
+          python build_search.py malaysia.osm.pbf out/search.db
+
+      - name: Style, fonts and icons
+        run: cd assets && zip -qr ../out/assets.zip style.json fonts sprites
+
+      - name: Manifest
+        run: python make_manifest.py out "$MAP_DATE"
+
+      - name: Publish as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" out/* --title "Malaysia map $MAP_DATE" --latest \
+            --notes "OpenStreetMap data © OpenStreetMap contributors (ODbL). Built for Ridetune."
+          # Keep the three newest maps.
+          gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read t; do gh release delete "$t" --yes --cleanup-tag; done
