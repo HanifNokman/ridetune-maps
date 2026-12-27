@@ -71,6 +71,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A second build from the same day's map data (a builder change) gets its own tag.
+          if gh release view "$TAG" > /dev/null 2>&1; then TAG="$TAG-$(date -u +%H%M)"; fi
           gh release create "$TAG" out/* --title "Malaysia map $MAP_DATE" --latest \
             --notes "OpenStreetMap data © OpenStreetMap contributors (ODbL). Built for Ridetune."
           # Keep the three newest maps.
