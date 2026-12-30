@@ -29,7 +29,8 @@ LATIN = re.compile(r"[A-Za-z]{2}")
 # Offices, companies, homes: what you don't ride to by searching its name.
 SKIP = re.compile(r"office|b2b|corporate|business|professional_service|manufactur|industrial|wholesale|real_estate|"
                   r"property|condominium|residential|apartment|housing|agency|agent|contractor|consultant|"
-                  r"engineering|advertising|marketing|financial_service|insurance|legal|lawyer|accountant")
+                  r"engineering|advertising|marketing|financial_service|insurance|legal|lawyer|attorney|law_firm|accountant|"
+                  r"supplier|distributor|media_service|technical_service|telecommunications_service|utility_provider")
 KEEP = {"government_office", "post_office"}   # JPJ, immigration, post: you do ride there
 # Overture category -> the kind build_search.py gives the same thing, so both look alike in the app.
 NICE = {
@@ -47,6 +48,36 @@ NICE = {
     "fashion_and_apparel_store": "Shop", "historic_site": "Historic site", "elementary_school": "School",
     "high_school": "School", "hardware_home_and_garden_store": "Hardware", "wellness_service": "Spa",
     "food_and_beverage_store": "Food shop", "electronics_store": "Electronics", "auto_dealer": "Car dealer",
+    "bar": "Bar", "lounge": "Bar", "museum": "Museum", "religious_organization": "Religious centre",
+    "bank_or_credit_union": "Bank", "government_office": "Government office", "shopping": "Shop",
+    "travel_service": "Travel agent", "pharmacy_and_drug_store": "Pharmacy", "sporting_goods_store": "Sports shop",
+    "food_and_drink": "Food", "food_service": "Food", "vision_or_eye_care_clinic": "Optician",
+    "education": "School", "specialty_school": "School", "campus_building": "University",
+    "sport_or_fitness_facility": "Sports centre", "gym": "Gym", "fitness_studio": "Gym",
+    "private_lodging": "Guest house", "health_care": "Clinic", "medical_service": "Clinic",
+    "outpatient_care_facility": "Clinic", "specialized_medical_facility": "Clinic",
+    "diagnostics_imaging_or_lab_service": "Medical lab", "event_or_party_service": "Event venue",
+    "social_or_community_service": "Community centre", "community_center": "Community centre",
+    "community_and_government": "Community centre", "civic_organization": "Community centre",
+    "personal_care_and_beauty_store": "Beauty shop", "library": "Library", "home_service": "Home services",
+    "flowers_and_gifts_store": "Gift shop", "laundry_service": "Laundry", "animal_or_pet_service": "Pet services",
+    "animal_and_pet_store": "Pet shop", "beach": "Beach", "specialty_store": "Shop", "bridge": "Bridge",
+    "movie_theater": "Cinema", "shipping_or_delivery_service": "Courier", "books_music_and_video_store": "Bookshop",
+    "complementary_and_alternative_medicine": "Traditional medicine", "market": "Market", "art_gallery": "Gallery",
+    "arts_crafts_and_hobby_store": "Hobby shop", "arts_and_entertainment": "Attraction", "river": "River",
+    "dance_club": "Club", "music_venue": "Music venue", "theatre_venue": "Theatre", "swimming_pool": "Swimming pool",
+    "family_service": "Family services", "second_hand_store": "Second-hand shop", "stadium_arena": "Stadium",
+    "sport_or_recreation_club": "Sports club", "vehicle_dealer": "Vehicle dealer", "warehouse_club_store": "Supermarket",
+    "department_store": "Department store", "monument": "Monument", "police_station": "Police",
+    "physical_medicine_and_rehabilitation": "Physiotherapy", "playground": "Playground", "public_plaza": "Square",
+    "senior_living_facility": "Care home", "musical_instrument_and_pro_audio_store": "Music shop",
+    "arcade": "Arcade", "smoothie_juice_bar": "Drinks", "toys_and_games_store": "Toy shop",
+    "amusement_park": "Theme park", "lighthouse": "Lighthouse", "beauty_salon": "Salon", "hair_salon": "Salon",
+    "car_wash": "Car wash", "tire_shop": "Tyre shop", "bakery": "Bakery", "hawker_center": "Hawker centre",
+    "train_station": "Station", "bus_station": "Bus station", "airport": "Airport", "mosque_or_surau": "Mosque",
+    "waterfall": "Waterfall", "campground": "Campsite", "resort": "Resort", "motel": "Hotel", "hostel": "Guest house",
+    "veterinarian": "Vet", "dentist": "Dentist", "optician": "Optician", "furniture_store": "Furniture shop",
+    "mobile_phone_store": "Phone shop", "jewelry_store": "Jewellery", "pet_store": "Pet shop",
     "christian_place_of_worship": "Church", "buddhist_place_of_worship": "Temple", "hindu_place_of_worship": "Temple",
 }
 

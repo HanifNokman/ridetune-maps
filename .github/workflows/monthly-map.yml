@@ -30,9 +30,17 @@ jobs:
 
       - name: Download OpenStreetMap data (Malaysia, Singapore, Brunei)
         run: |
-          get() { curl -4 -fsSL --retry 4 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o malaysia.osm.pbf "$1"; }
-          get https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf \
-            || { echo "::warning::Geofabrik unreachable, using openstreetmap.fr"; get https://download.openstreetmap.fr/extracts/asia/malaysia.osm.pbf; }
+          # Geofabrik only: other mirrors have Malaysia without Singapore and Brunei, and a map missing them must
+          # never replace a complete one. Retry for about an hour; if it's still down, fail and publish nothing
+          # (the phones keep their current map).
+          for i in $(seq 1 12); do
+            curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 30 -o malaysia.osm.pbf \
+              https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf && break
+            rm -f malaysia.osm.pbf
+            echo "::warning::Geofabrik unreachable (try $i of 12), waiting 5 minutes"
+            sleep 300
+          done
+          test -s malaysia.osm.pbf || { echo "::error::Geofabrik unreachable for an hour; no map published"; exit 1; }
           echo "::notice::OSM data $(stat -c %s malaysia.osm.pbf) bytes"
 
       - name: Map tiles (Protomaps daily build, cut to Malaysia)
