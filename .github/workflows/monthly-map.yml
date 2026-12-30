@@ -67,6 +67,13 @@ jobs:
           python build_search.py malaysia.osm.pbf out/search.db | tee search.log
           echo "::notice::Search: $(cat search.log)"
 
+      - name: Search index, more places (Overture Maps)
+        run: |
+          pip install overturemaps duckdb
+          overturemaps download --bbox=99.6,0.85,119.3,7.4 -f geoparquet --type=place -o places.parquet
+          python overture_places.py places.parquet out/search.db | tee overture.log
+          echo "::notice::$(cat overture.log)"
+
       - name: Style, fonts and icons
         run: cd assets && zip -qr ../out/assets.zip style.json fonts sprites
 
@@ -80,6 +87,6 @@ jobs:
           # A second build from the same day's map data (a builder change) gets its own tag.
           if gh release view "$TAG" > /dev/null 2>&1; then TAG="$TAG-$(date -u +%H%M)"; fi
           gh release create "$TAG" out/* --title "Malaysia map $MAP_DATE" --latest \
-            --notes "OpenStreetMap data © OpenStreetMap contributors (ODbL). Built for Ridetune."
+            --notes "OpenStreetMap data © OpenStreetMap contributors (ODbL). More places © Overture Maps Foundation (CDLA-Permissive-2.0). Built for Ridetune."
           # Keep the three newest maps.
           gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read t; do gh release delete "$t" --yes --cleanup-tag; done

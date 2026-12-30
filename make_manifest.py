@@ -15,7 +15,7 @@ for name in sorted(os.listdir(out)):
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     files.append({"name": name, "size": os.path.getsize(path), "sha256": h.hexdigest()})
-manifest = {"name": "Malaysia", "date": date, "source": "OpenStreetMap (Protomaps, Geofabrik)", "files": files}
+manifest = {"name": "Malaysia", "date": date, "source": "OpenStreetMap (Protomaps, Geofabrik), Overture Maps", "files": files}
 with open(os.path.join(out, "manifest.json"), "w") as f:
     json.dump(manifest, f, indent=1)
 print(json.dumps(manifest, indent=1))
