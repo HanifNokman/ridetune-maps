@@ -30,10 +30,14 @@ Needs Docker, Python with `pip install osmium`, and the `pmtiles` tool.
 
 ```sh
 curl -L -o malaysia.osm.pbf https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf
-sh build_routing.sh .                       # valhalla_tiles.tar
+mkdir -p routing && python routing_tags.py malaysia.osm.pbf routing/malaysia.osm.pbf
+sh build_routing.sh routing                 # routing/valhalla_tiles.tar
 python build_search.py malaysia.osm.pbf search.db
 pmtiles extract https://build.protomaps.com/YYYYMMDD.pmtiles malaysia.pmtiles --bbox=99.6,0.85,119.3,7.4 --maxzoom=15
 ```
+
+Routing is built from a copy of the data in which motorcycle lanes (`motorcycle=designated`, cars banned, mapped as
+service roads) count as ordinary roads, so Valhalla gives them a normal riding speed; see `routing_tags.py`.
 
 ## Changing the look
 

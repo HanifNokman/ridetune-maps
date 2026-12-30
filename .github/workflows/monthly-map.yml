@@ -49,15 +49,21 @@ jobs:
           echo "::notice::Map tiles from Protomaps build $BUILD, $(stat -c %s out/malaysia.pmtiles) bytes"
           echo "TAG=map-$BUILD" >> "$GITHUB_ENV"
 
+      - name: Routing copy of the data (motorcycle lanes as real roads)
+        run: |
+          pip install "osmium==4.*"
+          mkdir -p routing
+          python routing_tags.py malaysia.osm.pbf routing/malaysia.osm.pbf | tee routing.log
+          echo "::notice::Routing: $(cat routing.log)"
+
       - name: Routing tiles (Valhalla)
         run: |
-          sh build_routing.sh .
-          sudo mv valhalla_tiles.tar out/
+          sh build_routing.sh routing
+          sudo mv routing/valhalla_tiles.tar out/
           echo "::notice::Routing tiles $(stat -c %s out/valhalla_tiles.tar) bytes"
 
       - name: Search index
         run: |
-          pip install "osmium==4.*"
           python build_search.py malaysia.osm.pbf out/search.db | tee search.log
           echo "::notice::Search: $(cat search.log)"
 
