@@ -49,7 +49,7 @@ jobs:
           echo "::notice::Map tiles from Protomaps build $BUILD, $(stat -c %s out/malaysia.pmtiles) bytes"
           echo "TAG=map-$BUILD" >> "$GITHUB_ENV"
 
-      - name: Routing copy of the data (motorcycle lanes as real roads)
+      - name: Routing copy of the data (avoid motorcycle lanes, keep toll bypasses)
         run: |
           pip install "osmium==4.*"
           mkdir -p routing
